@@ -27,7 +27,7 @@ function LoginForm() {
 
     try {
       // Send the date to the API (use your actual API URL)
-      const response = await axios.post(port + "validate-login", {
+      const response = await axios.post(port + "/validate-login", {
         date: currentDate,
       });
 
