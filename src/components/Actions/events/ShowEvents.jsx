@@ -5,13 +5,17 @@ import ConfirmDelete from "./ConfirmDelete";
 import { Row } from "reactstrap";
 import "./ShowEvents.css";
 import AddEventForm from "./AddEventForm";
+import SimpleAddEventForm from "./SimpleAddEventForm";
+import { useLocation } from "react-router-dom";
 
 const ShowEvents = () => {
+  const location = useLocation();
   // const port = import.meta.env.REACT_APP_SERVER_PORT;
   const [eventsData, setEventsData] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [useSimpleForm, setUseSimpleForm] = useState(false);
 
   // Fetch event data
   const port = import.meta.env.VITE_BACKEND_PORT;
@@ -33,7 +37,15 @@ const ShowEvents = () => {
   // Fetch events on component mount
   useEffect(() => {
     fetchEvents();
-  }, []);
+    
+    // Check if we should open the add modal based on location state
+    if (location.state && location.state.openAddModal) {
+      setAddModalOpen(true);
+      setUseSimpleForm(true);
+      // Clear the state so it doesn't open again on refresh
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
 
   const handleDeleteClick = (eventName) => {
     setSelectedEvent(eventName); // Set the event to delete
@@ -55,6 +67,7 @@ const ShowEvents = () => {
 
   const handleAddEventSuccess = () => {
     setAddModalOpen(false);
+    setUseSimpleForm(false);
     fetchEvents(); // Refresh the event list after adding a new event
   };
 
@@ -67,11 +80,22 @@ const ShowEvents = () => {
         <button className="add-event-btn btn w-25 btn-primary addVolunteer">Add New Event</button>
       </Row>
 
-      <AddEventForm 
-        isOpen={addModalOpen} 
-        toggle={() => setAddModalOpen(false)} 
-        onSuccess={handleAddEventSuccess} 
-      />
+      {useSimpleForm ? (
+        <SimpleAddEventForm 
+          isOpen={addModalOpen} 
+          toggle={() => {
+            setAddModalOpen(false);
+            setUseSimpleForm(false);
+          }} 
+          onSuccess={handleAddEventSuccess} 
+        />
+      ) : (
+        <AddEventForm 
+          isOpen={addModalOpen} 
+          toggle={() => setAddModalOpen(false)} 
+          onSuccess={handleAddEventSuccess} 
+        />
+      )}
 
       <div className="events-container">
         {/* {console.log(eventsData)} */}

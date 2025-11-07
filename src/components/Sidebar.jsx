@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BsCart3,
   BsGrid1X2Fill,
@@ -26,14 +26,10 @@ import {
 } from "react-icons/bs";
 import "./Sidebar.css";
 
-
 import logoHome from '../assets/logoHome.png'
 
-
-
-
-
 function Sidebar({ openSidebarToggle, OpenSidebar, isSidebarCollapsed, onSidebarToggle }) {
+  const navigate = useNavigate();
   //   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isRotated, setIsRotated] = useState(false);
 
@@ -59,6 +55,12 @@ function Sidebar({ openSidebarToggle, OpenSidebar, isSidebarCollapsed, onSidebar
     visible: { opacity: 1, x: 10, pointerEvents: "auto" },
   };
   const [isRotatedDonar, setIsRotatedDonar] = useState(false);
+  
+  const handleAddEventClick = () => {
+    // Navigate to events page with state to open modal
+    navigate("/blooddonationadmin/event", { state: { openAddModal: true } });
+  };
+
   return (
     <motion.aside
       id="sidebar"
@@ -266,10 +268,9 @@ function Sidebar({ openSidebarToggle, OpenSidebar, isSidebarCollapsed, onSidebar
             isSidebarCollapsed && hoveredItem === 'action' && <li
               className="hiddenboxicon3"
             >
-              {/* <Link to="/blooddonationadmin/event">
-                <div>
-                  Events</div>
-              </Link> */}
+              <Link to="/blooddonationadmin/event">
+                <div >Add Events</div>
+              </Link>
               <Link to="/blooddonationadmin/gallery">
                 <div >Gallery</div>
               </Link>
@@ -287,21 +288,19 @@ function Sidebar({ openSidebarToggle, OpenSidebar, isSidebarCollapsed, onSidebar
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
           >
-            {/* <Link to="/blooddonationadmin/event">
-
+            <Link to="/blooddonationadmin/event">
               <div className="options" style={{ paddingLeft: "5px" }}>
                 <MdEvent />
-                <span style={{ paddingLeft: "10px" }}>Events</span>
+                <span style={{ paddingLeft: "10px" }}>Add Events</span>
               </div>
-            </Link> */}
+            </Link>
             <Link to="/blooddonationadmin/gallery">
-
               <div className="options" style={{ paddingLeft: "5px" }}>
                 <MdPhotoLibrary />
                 <span style={{ paddingLeft: "10px" }}>Gallery</span>
               </div>
-            </Link><Link to="/blooddonationadmin/volunteer">
-
+            </Link>
+            <Link to="/blooddonationadmin/volunteer">
               <div className="options" style={{ paddingLeft: "5px" }}>
                 <MdVolunteerActivism />
                 <span style={{ paddingLeft: "10px" }}>Volunteers</span>
@@ -309,6 +308,32 @@ function Sidebar({ openSidebarToggle, OpenSidebar, isSidebarCollapsed, onSidebar
             </Link>
           </motion.li>
         )}
+        {/* Add Event option when sidebar is collapsed */}
+        {
+          isSidebarCollapsed && (
+            <li 
+              className="sidebar-list-item" 
+              id="uniqueact" 
+              onMouseEnter={() => setHoveredItem("add-event-collapsed")} 
+              onMouseLeave={() => setHoveredItem(null)}
+              onClick={(e) => {
+                e.preventDefault();
+                handleAddEventClick();
+              }}
+              style={{ cursor: "pointer" }}
+            >
+              <span style={{paddingRight: "10px"}}><MdEvent /></span>
+              {
+                isSidebarCollapsed && hoveredItem === "add-event-collapsed" && 
+                <li className="hiddenboxicon1">
+                  <div onClick={handleAddEventClick}>
+                    <div>Add Event</div>
+                  </div>
+                </li>
+              }
+            </li>
+          )
+        }
       </ul>
     </motion.aside>
   );
